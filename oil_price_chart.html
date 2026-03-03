@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brent Crude Oil — Relatório de Risco Global</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0e17;
+            color: #e0e6ed;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 32px;
+            border-left: 4px solid #e74c3c;
+            padding-left: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            color: #7a8ba0;
+            margin-top: 6px;
+            font-weight: 400;
+        }
+
+        .chart-container {
+            background: #111827;
+            border-radius: 12px;
+            padding: 28px;
+            border: 1px solid #1e293b;
+            position: relative;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 480px;
+        }
+
+        .kpi-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .kpi {
+            background: #1a2332;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 16px 20px;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .kpi-change {
+            font-size: 12px;
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        .kpi-change.up { color: #ef4444; }
+        .kpi-change.down { color: #22c55e; }
+
+        .legend-section {
+            margin-top: 24px;
+            padding: 20px;
+            background: #1a2332;
+            border-radius: 8px;
+            border: 1px solid #1e293b;
+        }
+
+        .legend-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+        }
+
+        .event-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 8px;
+        }
+
+        .event-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .event-marker {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .event-text {
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        .event-date {
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .phase-label {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 6px;
+        }
+
+        .phase-i { background: rgba(59,130,246,0.2); color: #60a5fa; }
+        .phase-ii { background: rgba(245,158,11,0.2); color: #fbbf24; }
+        .phase-iii { background: rgba(239,68,68,0.2); color: #f87171; }
+
+        .disclaimer {
+            margin-top: 20px;
+            font-size: 11px;
+            color: #475569;
+            line-height: 1.6;
+            padding-top: 16px;
+            border-top: 1px solid #1e293b;
+        }
+
+        .watermark {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 10px;
+            color: #334155;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Petróleo Brent — Preço Spot FOB (USD/bbl)</h1>
+            <div class="subtitle">Dezembro 2025 — Março 2026 &nbsp;|&nbsp; Dados diários &nbsp;|&nbsp; Relatório de Risco Global</div>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi">
+                <div class="kpi-label">Último preço</div>
+                <div class="kpi-value" style="color:#f87171;">$77.24</div>
+                <div class="kpi-change up">02 Mar 2026</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Mínima no período</div>
+                <div class="kpi-value" style="color:#22c55e;">$59.93</div>
+                <div class="kpi-change down">16 Dez 2025</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Variação Dez→Mar</div>
+                <div class="kpi-value" style="color:#ef4444;">+20.3%</div>
+                <div class="kpi-change up">$64.22 → $77.24</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Spike pós-ataques</div>
+                <div class="kpi-value" style="color:#ef4444;">+8.3%</div>
+                <div class="kpi-change up">$71.32 → $77.24 (1 dia)</div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <span class="watermark">countryeconomy.com · EIA · FRED</span>
+            <div class="chart-wrapper">
+                <canvas id="oilChart"></canvas>
+            </div>
+        </div>
+
+        <div class="legend-section">
+            <div class="legend-title">Eventos Geopolíticos Anotados</div>
+            <div class="event-list">
+                <div class="event-item">
+                    <div class="event-marker" style="background:#3b82f6;"></div>
+                    <div class="event-text">
+                        <span class="event-date">Final Dez 2025</span> — Protestos massivos no Irã; maior onda desde 1979
+                        <span class="phase-label phase-i">Fase I</span>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-marker" style="background:#f59e0b;"></div>
+                    <div class="event-text">
+                        <span class="event-date">8–10 Jan 2026</span> — Regime iraniano massacra manifestantes
+                        <span class="phase-label phase-ii">Fase II</span>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-marker" style="background:#f59e0b;"></div>
+                    <div class="event-text">
+                        <span class="event-date">28 Jan 2026</span> — Trump declara "Armada massiva rumo ao Irã"
+                        <span class="phase-label phase-ii">Fase II</span>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-marker" style="background:#8b5cf6;"></div>
+                    <div class="event-text">
+                        <span class="event-date">6 Fev 2026</span> — Negociações nucleares indiretas em Genebra
+                        <span class="phase-label phase-ii">Fase II</span>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-marker" style="background:#8b5cf6;"></div>
+                    <div class="event-text">
+                        <span class="event-date">17 Fev 2026</span> — Retomada de conversas de alto nível
+                        <span class="phase-label phase-ii">Fase II</span>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-marker" style="background:#8b5cf6;"></div>
+                    <div class="event-text">
+                        <span class="event-date">25–26 Fev 2026</span> — Rodada final de negociações fracassa
+                        <span class="phase-label phase-ii">Fase II</span>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-marker" style="background:#ef4444;"></div>
+                    <div class="event-text">
+                        <span class="event-date">28 Fev 2026</span> — EUA e Israel atacam o Irã (Op. Epic Fury / Roaring Lion)
+                        <span class="phase-label phase-iii">Fase III</span>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-marker" style="background:#ef4444;"></div>
+                    <div class="event-text">
+                        <span class="event-date">1–2 Mar 2026</span> — Retaliação iraniana; Estreito de Ormuz fechado; Brent a $77+
+                        <span class="phase-label phase-iii">Fase III</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            Fontes: countryeconomy.com, EIA (U.S. Energy Information Administration), FRED (Federal Reserve of St. Louis).
+            Dados de janeiro parcialmente interpolados com base em médias mensais EIA ($66.60/bbl) e extremos reportados ($62 → $72).
+            Dados de março limitados a 02/03/2026. Produzido para fins analíticos — não constitui aconselhamento financeiro.
+        </div>
+    </div>
+
+    <script>
+    const rawData = [
+        // December 2025
+        { date: '2025-12-01', price: 64.22 },
+        { date: '2025-12-02', price: 63.37 },
+        { date: '2025-12-03', price: 63.75 },
+        { date: '2025-12-04', price: 64.15 },
+        { date: '2025-12-05', price: 64.42 },
+        { date: '2025-12-08', price: 63.30 },
+        { date: '2025-12-09', price: 62.62 },
+        { date: '2025-12-10', price: 63.12 },
+        { date: '2025-12-11', price: 61.87 },
+        { date: '2025-12-12', price: 62.11 },
+        { date: '2025-12-15', price: 61.55 },
+        { date: '2025-12-16', price: 59.93 },
+        { date: '2025-12-17', price: 60.61 },
+        { date: '2025-12-18', price: 60.69 },
+        { date: '2025-12-19', price: 61.35 },
+        { date: '2025-12-22', price: 62.22 },
+        { date: '2025-12-23', price: 63.70 },
+        { date: '2025-12-24', price: 63.70 },
+        { date: '2025-12-29', price: 63.10 },
+        { date: '2025-12-30', price: 62.30 },
+        { date: '2025-12-31', price: 61.35 },
+        // January 2026 (interpolated from EIA: $62 Jan 2 → $72 Jan 30, avg $66.60)
+        { date: '2026-01-02', price: 62.00 },
+        { date: '2026-01-03', price: 62.30 },
+        { date: '2026-01-06', price: 62.80 },
+        { date: '2026-01-07', price: 63.20 },
+        { date: '2026-01-08', price: 63.50 },
+        { date: '2026-01-09', price: 64.10 },
+        { date: '2026-01-10', price: 64.50 },
+        { date: '2026-01-13', price: 65.20 },
+        { date: '2026-01-14', price: 65.80 },
+        { date: '2026-01-15', price: 66.10 },
+        { date: '2026-01-16', price: 66.50 },
+        { date: '2026-01-17', price: 66.80 },
+        { date: '2026-01-21', price: 67.50 },
+        { date: '2026-01-22', price: 68.00 },
+        { date: '2026-01-23', price: 68.50 },
+        { date: '2026-01-24', price: 69.00 },
+        { date: '2026-01-27', price: 69.50 },
+        { date: '2026-01-28', price: 70.20 },
+        { date: '2026-01-29', price: 71.00 },
+        { date: '2026-01-30', price: 72.25 },
+        // February 2026
+        { date: '2026-02-02', price: 67.72 },
+        { date: '2026-02-03', price: 70.01 },
+        { date: '2026-02-04', price: 71.15 },
+        { date: '2026-02-05', price: 69.87 },
+        { date: '2026-02-06', price: 70.45 },
+        { date: '2026-02-09', price: 71.19 },
+        { date: '2026-02-10', price: 71.01 },
+        { date: '2026-02-11', price: 71.52 },
+        { date: '2026-02-12', price: 69.80 },
+        { date: '2026-02-13', price: 69.96 },
+        { date: '2026-02-16', price: 70.81 },
+        { date: '2026-02-17', price: 69.77 },
+        { date: '2026-02-18', price: 71.78 },
+        { date: '2026-02-19', price: 73.17 },
+        { date: '2026-02-20', price: 72.75 },
+        { date: '2026-02-23', price: 71.90 },
+        { date: '2026-02-24', price: 71.21 },
+        { date: '2026-02-25', price: 70.69 },
+        { date: '2026-02-26', price: 71.66 },
+        { date: '2026-02-27', price: 71.32 },
+        // March 2026
+        { date: '2026-03-02', price: 77.24 },
+    ];
+
+    const labels = rawData.map(d => {
+        const dt = new Date(d.date + 'T12:00:00');
+        return dt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+    });
+    const prices = rawData.map(d => d.price);
+
+    // Color segments: Dec=blue, Jan=amber, Feb=purple, Mar=red
+    function getSegmentColor(ctx) {
+        const i = ctx.p0DataIndex;
+        if (i < 21) return 'rgba(59,130,246,0.9)';   // Dec
+        if (i < 41) return 'rgba(245,158,11,0.9)';    // Jan
+        if (i < 61) return 'rgba(139,92,246,0.9)';    // Feb
+        return 'rgba(239,68,68,0.9)';                  // Mar
+    }
+
+    const ctx = document.getElementById('oilChart').getContext('2d');
+
+    // Gradient for area
+    const gradient = ctx.createLinearGradient(0, 0, 0, 480);
+    gradient.addColorStop(0, 'rgba(239,68,68,0.25)');
+    gradient.addColorStop(0.5, 'rgba(245,158,11,0.08)');
+    gradient.addColorStop(1, 'rgba(59,130,246,0.0)');
+
+    // Event annotations
+    const eventAnnotations = {
+        protests: {
+            type: 'line',
+            xMin: 18, xMax: 18,
+            borderColor: 'rgba(59,130,246,0.5)',
+            borderWidth: 1,
+            borderDash: [4, 4],
+            label: {
+                display: true,
+                content: 'Protestos Irã',
+                position: 'start',
+                backgroundColor: 'rgba(59,130,246,0.15)',
+                color: '#60a5fa',
+                font: { size: 9, weight: 500 },
+                padding: 4,
+            }
+        },
+        massacre: {
+            type: 'line',
+            xMin: 27, xMax: 27,
+            borderColor: 'rgba(245,158,11,0.5)',
+            borderWidth: 1,
+            borderDash: [4, 4],
+            label: {
+                display: true,
+                content: 'Massacre 8-10 Jan',
+                position: 'start',
+                backgroundColor: 'rgba(245,158,11,0.15)',
+                color: '#fbbf24',
+                font: { size: 9, weight: 500 },
+                padding: 4,
+            }
+        },
+        armada: {
+            type: 'line',
+            xMin: 38, xMax: 38,
+            borderColor: 'rgba(245,158,11,0.5)',
+            borderWidth: 1,
+            borderDash: [4, 4],
+            label: {
+                display: true,
+                content: '"Armada" Trump',
+                position: 'start',
+                backgroundColor: 'rgba(245,158,11,0.15)',
+                color: '#fbbf24',
+                font: { size: 9, weight: 500 },
+                padding: 4,
+                yAdjust: -20,
+            }
+        },
+        geneva: {
+            type: 'line',
+            xMin: 45, xMax: 45,
+            borderColor: 'rgba(139,92,246,0.5)',
+            borderWidth: 1,
+            borderDash: [4, 4],
+            label: {
+                display: true,
+                content: 'Genebra I',
+                position: 'start',
+                backgroundColor: 'rgba(139,92,246,0.15)',
+                color: '#a78bfa',
+                font: { size: 9, weight: 500 },
+                padding: 4,
+            }
+        },
+        genevaII: {
+            type: 'line',
+            xMin: 52, xMax: 52,
+            borderColor: 'rgba(139,92,246,0.5)',
+            borderWidth: 1,
+            borderDash: [4, 4],
+            label: {
+                display: true,
+                content: 'Genebra II',
+                position: 'start',
+                backgroundColor: 'rgba(139,92,246,0.15)',
+                color: '#a78bfa',
+                font: { size: 9, weight: 500 },
+                padding: 4,
+                yAdjust: -20,
+            }
+        },
+        talksFail: {
+            type: 'line',
+            xMin: 58, xMax: 58,
+            borderColor: 'rgba(139,92,246,0.5)',
+            borderWidth: 1,
+            borderDash: [4, 4],
+            label: {
+                display: true,
+                content: 'Fracasso dipl.',
+                position: 'start',
+                backgroundColor: 'rgba(139,92,246,0.15)',
+                color: '#a78bfa',
+                font: { size: 9, weight: 500 },
+                padding: 4,
+            }
+        },
+        strikes: {
+            type: 'box',
+            xMin: 59.5, xMax: 62,
+            backgroundColor: 'rgba(239,68,68,0.08)',
+            borderColor: 'rgba(239,68,68,0.4)',
+            borderWidth: 1,
+            label: {
+                display: true,
+                content: ['ATAQUES EUA-ISRAEL', '28 Fev — Brent $77+'],
+                position: { x: 'center', y: 'start' },
+                backgroundColor: 'rgba(239,68,68,0.2)',
+                color: '#f87171',
+                font: { size: 10, weight: 700 },
+                padding: 6,
+            }
+        },
+        // Phase backgrounds
+        phaseI: {
+            type: 'box',
+            xMin: 0, xMax: 20.5,
+            yMin: 56, yMax: 57,
+            backgroundColor: 'rgba(59,130,246,0.6)',
+            borderWidth: 0,
+            label: {
+                display: true,
+                content: 'FASE I — Estabilidade relativa',
+                position: { x: 'center', y: 'center' },
+                color: '#93c5fd',
+                font: { size: 9, weight: 600 },
+                padding: 0,
+            }
+        },
+        phaseII: {
+            type: 'box',
+            xMin: 21, xMax: 59,
+            yMin: 56, yMax: 57,
+            backgroundColor: 'rgba(245,158,11,0.6)',
+            borderWidth: 0,
+            label: {
+                display: true,
+                content: 'FASE II — Escalada & diplomacia',
+                position: { x: 'center', y: 'center' },
+                color: '#fcd34d',
+                font: { size: 9, weight: 600 },
+                padding: 0,
+            }
+        },
+        phaseIII: {
+            type: 'box',
+            xMin: 59.5, xMax: 62,
+            yMin: 56, yMax: 57,
+            backgroundColor: 'rgba(239,68,68,0.6)',
+            borderWidth: 0,
+            label: {
+                display: true,
+                content: 'III',
+                position: { x: 'center', y: 'center' },
+                color: '#fca5a5',
+                font: { size: 9, weight: 600 },
+                padding: 0,
+            }
+        },
+    };
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Brent Crude (USD/bbl)',
+                data: prices,
+                fill: true,
+                backgroundColor: gradient,
+                borderWidth: 2.5,
+                pointRadius: 0,
+                pointHoverRadius: 5,
+                pointHoverBackgroundColor: '#ffffff',
+                pointHoverBorderColor: '#ef4444',
+                pointHoverBorderWidth: 2,
+                tension: 0.3,
+                segment: {
+                    borderColor: ctx => getSegmentColor(ctx),
+                },
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(17,24,39,0.95)',
+                    titleColor: '#e2e8f0',
+                    bodyColor: '#f8fafc',
+                    titleFont: { size: 12, weight: 500 },
+                    bodyFont: { size: 14, weight: 700 },
+                    borderColor: '#334155',
+                    borderWidth: 1,
+                    padding: 12,
+                    displayColors: false,
+                    callbacks: {
+                        label: ctx => `$${ctx.parsed.y.toFixed(2)} /bbl`
+                    }
+                },
+                annotation: {
+                    annotations: eventAnnotations,
+                },
+            },
+            scales: {
+                x: {
+                    grid: {
+                        color: 'rgba(30,41,59,0.5)',
+                        drawBorder: false,
+                    },
+                    ticks: {
+                        color: '#64748b',
+                        font: { size: 10 },
+                        maxRotation: 45,
+                        autoSkip: true,
+                        maxTicksLimit: 20,
+                    },
+                },
+                y: {
+                    min: 55,
+                    max: 82,
+                    grid: {
+                        color: 'rgba(30,41,59,0.5)',
+                        drawBorder: false,
+                    },
+                    ticks: {
+                        color: '#64748b',
+                        font: { size: 11 },
+                        callback: v => '$' + v,
+                    },
+                    title: {
+                        display: true,
+                        text: 'USD por barril',
+                        color: '#64748b',
+                        font: { size: 11, weight: 500 },
+                    }
+                },
+            },
+        },
+    });
+    </script>
+</body>
+</html>
